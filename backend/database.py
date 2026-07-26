@@ -63,7 +63,7 @@ def register_user(username, password):
 
 def serialize_doc(doc):
     """Convert MongoDB BSON types to JSON serializable Python types."""
-    if not doc:
+    if doc is None:
         return None
     if isinstance(doc, list):
         return [serialize_doc(item) for item in doc]
