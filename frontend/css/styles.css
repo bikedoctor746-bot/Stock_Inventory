@@ -157,11 +157,22 @@ body {
 
 .tab-btn:hover {
   color: var(--text-primary);
+  transform: translateY(-1px);
 }
 
 .tab-btn.active {
   color: var(--accent-blue);
   border-bottom-color: var(--accent-blue);
+}
+
+/* Tab content entrance motion */
+.tab-content {
+  animation: fadeSlideIn 0.35s ease;
+}
+
+@keyframes fadeSlideIn {
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
 }
 
 /* Overview KPI Grid */
@@ -303,8 +314,17 @@ body {
   box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
 }
 
+.btn:hover {
+  transform: translateY(-2px) scale(1.02);
+}
+
+.btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
 .btn-primary:hover {
   background-color: var(--accent-blue-hover);
+  box-shadow: 0 6px 18px rgba(59, 130, 246, 0.4);
 }
 
 .btn-success {
@@ -314,6 +334,7 @@ body {
 
 .btn-success:hover {
   background-color: #059669;
+  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.35);
 }
 
 .btn-secondary {
@@ -324,6 +345,7 @@ body {
 
 .btn-secondary:hover {
   background-color: var(--bg-card-hover);
+  box-shadow: var(--shadow-md);
 }
 
 .btn-sm {
@@ -382,11 +404,33 @@ body {
 }
 
 .custom-table tbody tr {
-  transition: background-color 0.15s ease;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+  animation: rowFadeIn 0.4s ease backwards;
 }
 
 .custom-table tbody tr:hover {
-  background-color: rgba(255, 255, 255, 0.02);
+  background-color: rgba(59, 130, 246, 0.06);
+  transform: scale(1.005);
+}
+
+.custom-table tbody tr:nth-child(1) { animation-delay: 0.02s; }
+.custom-table tbody tr:nth-child(2) { animation-delay: 0.06s; }
+.custom-table tbody tr:nth-child(3) { animation-delay: 0.1s; }
+.custom-table tbody tr:nth-child(4) { animation-delay: 0.14s; }
+.custom-table tbody tr:nth-child(5) { animation-delay: 0.18s; }
+.custom-table tbody tr:nth-child(n+6) { animation-delay: 0.22s; }
+
+@keyframes rowFadeIn {
+  0% { opacity: 0; transform: translateX(-8px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+.table-card {
+  transition: box-shadow 0.2s ease;
+}
+
+.table-card:hover {
+  box-shadow: var(--shadow-lg);
 }
 
 /* Status Badges */
@@ -439,6 +483,12 @@ body {
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
   padding: 1.5rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.chart-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
 }
 
 .chart-header {
@@ -553,6 +603,77 @@ body {
   justify-content: flex-end;
   gap: 1rem;
   margin-top: 1.5rem;
+}
+
+/* ==========================================================================
+   LOADING STATES (spinner + skeleton motion)
+   ========================================================================== */
+.app-loading-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.app-loading-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.spinner-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  padding: 1.5rem 2rem;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid rgba(59, 130, 246, 0.2);
+  border-top-color: var(--accent-blue);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  100% { transform: rotate(360deg); }
+}
+
+.spinner-label {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+/* Skeleton loading rows (shimmer motion) while data is fetched */
+.skeleton-row td {
+  padding: 1rem 1.25rem;
+}
+
+.skeleton-bar {
+  height: 14px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.10) 37%, rgba(255,255,255,0.04) 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
 }
 
 /* Config Banner */

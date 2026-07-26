@@ -48,9 +48,9 @@ const App = {
     async checkBackendStatusSilent() {
         try {
             const health = await API.checkHealth();
-            this.updateApiBadge(true, health.mongodb_connected ? 'Connected (MongoDB Atlas)' : 'Connected (Local)');
+            this.updateApiBadge(true, 'Connected');
         } catch (e) {
-            this.updateApiBadge(false, 'Backend Offline');
+            this.updateApiBadge(false, 'Offline');
         }
     },
 
@@ -130,6 +130,13 @@ const App = {
             return;
         }
 
+        const submitBtn = document.querySelector('#loginForm button[type="submit"]');
+        const originalLabel = submitBtn ? submitBtn.innerHTML : '';
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<span class="spinner" style="width:16px;height:16px;border-width:2px;"></span> Signing in...`;
+        }
+
         try {
             const res = await API.login(username, password);
             this.state.isAuthenticated = true;
@@ -138,6 +145,11 @@ const App = {
             this.updateAuthView();
         } catch (err) {
             this.showNotification(err.message || 'Login failed', 'error');
+        } finally {
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalLabel;
+            }
         }
     },
 
@@ -187,11 +199,12 @@ const App = {
 
     async refreshData() {
         this.updateApiBadge(false, 'Connecting...');
+        this.showLoading('Loading your data...');
+        this.showTableSkeletons();
         try {
             // Check health
             const health = await API.checkHealth();
-            const dbConnected = health.mongodb_connected;
-            this.updateApiBadge(true, dbConnected ? 'Connected (MongoDB Atlas)' : 'Connected (Local Storage)');
+            this.updateApiBadge(true, 'Connected');
 
             // Load data
             const [itemsRes, txRes, summaryRes] = await Promise.all([
@@ -214,8 +227,38 @@ const App = {
             }
         } catch (err) {
             console.error("Refresh data error:", err);
-            this.updateApiBadge(false, 'Disconnected');
-            this.showNotification('Failed to connect to backend server. Make sure Python Flask app is running.', 'error');
+            this.updateApiBadge(false, 'Offline');
+            this.showNotification("Couldn't reach your server. Please check your connection and try again.", 'error');
+        } finally {
+            this.hideLoading();
+        }
+    },
+
+    showLoading(label) {
+        const overlay = document.getElementById('appLoadingOverlay');
+        const labelEl = document.getElementById('appLoadingLabel');
+        if (labelEl && label) labelEl.textContent = label;
+        if (overlay) overlay.classList.add('active');
+    },
+
+    hideLoading() {
+        const overlay = document.getElementById('appLoadingOverlay');
+        if (overlay) overlay.classList.remove('active');
+    },
+
+    showTableSkeletons() {
+        const skeletonRow = (cols) => `
+            <tr class="skeleton-row">
+                ${Array.from({ length: cols }).map(() => `<td><div class="skeleton-bar"></div></td>`).join('')}
+            </tr>
+        `;
+        const inventoryBody = document.getElementById('inventoryTableBody');
+        if (inventoryBody) {
+            inventoryBody.innerHTML = skeletonRow(8) + skeletonRow(8) + skeletonRow(8);
+        }
+        const txBody = document.getElementById('transactionsTableBody');
+        if (txBody) {
+            txBody.innerHTML = skeletonRow(7) + skeletonRow(7) + skeletonRow(7);
         }
     },
 

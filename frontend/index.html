@@ -4,12 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Stock & Inventory Management System</title>
-    <meta name="description" content="Full-stack Stock Inventory Management System with revenue, profit, expense tracking and MongoDB backend.">
+    <meta name="description" content="Track your stock, sales, and profits in one simple dashboard.">
     <link rel="stylesheet" href="css/styles.css">
     <!-- Chart.js CDN for analytics visuals -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
+
+    <!-- Motion Loading Overlay -->
+    <div class="app-loading-overlay" id="appLoadingOverlay">
+        <div class="spinner-box">
+            <div class="spinner"></div>
+            <div class="spinner-label" id="appLoadingLabel">Loading your data...</div>
+        </div>
+    </div>
 
     <!-- Header Navbar -->
     <header class="navbar">
@@ -29,7 +37,7 @@
                 <span id="currentUserLabel" style="font-size: 0.85rem; font-weight: 700; color: var(--text-primary);">👤 Admin</span>
                 <button id="logoutBtn" class="btn btn-secondary btn-sm" style="color: var(--accent-rose);">🚪 Logout</button>
             </div>
-            <button class="btn btn-secondary btn-sm" onclick="App.switchTab('settings')">⚙️ API Settings</button>
+            <button class="btn btn-secondary btn-sm" onclick="App.switchTab('settings')">⚙️ Settings</button>
         </div>
     </header>
 
@@ -146,9 +154,9 @@
             </div>
 
             <div class="kpi-card rose">
-                <div class="kpi-title">Total Expenses (COGS)</div>
+                <div class="kpi-title">Total Expenses</div>
                 <div class="kpi-value" id="kpiExpenses">₹0.00</div>
-                <div class="kpi-subtitle">Stock purchases & cost of goods</div>
+                <div class="kpi-subtitle">What you've spent on stock</div>
             </div>
 
             <div class="kpi-card purple">
@@ -176,13 +184,13 @@
                 📦 Stock Inventory
             </button>
             <button class="tab-btn" data-tab="transactions">
-                📊 Transaction Audit Log
+                📊 Sales & Restock History
             </button>
             <button class="tab-btn" data-tab="analytics">
-                📈 Revenue & Profit Analytics
+                📈 Profit Overview
             </button>
             <button class="tab-btn" data-tab="settings">
-                🚀 Deployment & API Setup
+                ⚙️ Settings
             </button>
         </nav>
 
@@ -229,8 +237,8 @@
         <!-- TAB 2: TRANSACTIONS LOG -->
         <div id="transactions-tab" class="tab-content" style="display: none;">
             <div class="toolbar">
-                <h2>Stock Movements & Audit History</h2>
-                <button class="btn btn-secondary btn-sm" onclick="App.refreshData()">🔄 Refresh History</button>
+                <h2>Sales & Restock History</h2>
+                <button class="btn btn-secondary btn-sm" onclick="App.refreshData()">🔄 Refresh</button>
             </div>
 
             <div class="table-card">
@@ -258,7 +266,7 @@
         <!-- TAB 3: FINANCIAL ANALYTICS -->
         <div id="analytics-tab" class="tab-content" style="display: none;">
             <div class="toolbar">
-                <h2>Financial Revenue & Profit Performance</h2>
+                <h2>Your Profit Overview</h2>
             </div>
 
             <div class="charts-grid">
@@ -282,41 +290,23 @@
             </div>
         </div>
 
-        <!-- TAB 4: SETTINGS & DEPLOYMENT -->
+        <!-- TAB 4: SETTINGS -->
         <div id="settings-tab" class="tab-content" style="display: none;">
-            <div class="chart-card" style="max-width: 720px; margin: 0 auto;">
-                <h3 class="chart-title" style="margin-bottom: 1rem;">⚙️ API Connection & Deployment Setup</h3>
-                
+            <div class="chart-card" style="max-width: 640px; margin: 0 auto;">
+                <h3 class="chart-title" style="margin-bottom: 0.5rem;">⚙️ Settings</h3>
+                <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1.5rem;">
+                    Manage how this app connects to your data.
+                </p>
+
                 <div class="form-group">
-                    <label class="form-label" for="apiUrlInput">Backend API Base URL (Render Server URL)</label>
+                    <label class="form-label" for="apiUrlInput">Connect to your server</label>
                     <div style="display: flex; gap: 0.5rem;">
-                        <input type="url" id="apiUrlInput" class="form-control" placeholder="http://localhost:5000 or https://your-backend.onrender.com">
-                        <button id="saveApiBtn" class="btn btn-primary">Save URL</button>
+                        <input type="url" id="apiUrlInput" class="form-control" placeholder="Paste your server address here">
+                        <button id="saveApiBtn" class="btn btn-primary">Save</button>
                     </div>
                     <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem;">
-                        Currently connecting to local server or your live backend on Render.
+                        You only need to change this once. Ask whoever set up your app for this address if you don't have it.
                     </p>
-                </div>
-
-                <hr style="border-color: var(--border-color); margin: 1.5rem 0;">
-
-                <h4>🚀 Hosting Guide</h4>
-                <div style="line-height: 1.6; font-size: 0.9rem; color: var(--text-secondary); margin-top: 0.75rem;">
-                    <p><strong>1. Hosting Backend on Render:</strong></p>
-                    <ul style="margin-left: 1.5rem; margin-bottom: 1rem;">
-                        <li>Upload the <code>backend/</code> folder to GitHub.</li>
-                        <li>Create a New Web Service on <a href="https://render.com" target="_blank" style="color: var(--accent-blue);">Render</a>.</li>
-                        <li>Build Command: <code>pip install -r requirements.txt</code></li>
-                        <li>Start Command: <code>gunicorn app:app</code></li>
-                        <li>Add Environment Variable: <code>MONGO_URI</code> (Your MongoDB Atlas Connection string).</li>
-                    </ul>
-
-                    <p><strong>2. Hosting Frontend on Vercel:</strong></p>
-                    <ul style="margin-left: 1.5rem;">
-                        <li>Upload the <code>frontend/</code> folder to GitHub or import directly on <a href="https://vercel.com" target="_blank" style="color: var(--accent-blue);">Vercel</a>.</li>
-                        <li>Framework Preset: Other / Static Site.</li>
-                        <li>Once deployed, open this Settings tab and enter your live Render URL above!</li>
-                    </ul>
                 </div>
             </div>
         </div>
