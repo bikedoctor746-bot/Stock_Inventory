@@ -4,7 +4,8 @@ from flask_cors import CORS
 from database import (
     init_db, get_items, get_item_by_id, add_item, 
     update_item, delete_item, record_transaction, 
-    get_transactions, get_financial_summary
+    get_transactions, get_financial_summary,
+    authenticate_user, register_user
 )
 
 app = Flask(__name__)
@@ -22,6 +23,7 @@ def home():
         "version": "1.0.0",
         "docs": {
             "health": "/api/health",
+            "auth": "/api/auth/login",
             "items": "/api/items",
             "transactions": "/api/transactions",
             "analytics": "/api/analytics/summary"
@@ -35,6 +37,38 @@ def health_check():
         "status": "healthy",
         "mongodb_connected": db_status
     })
+
+# --- AUTH ENDPOINTS ---
+
+@app.route("/api/auth/login", methods=["POST"])
+def login():
+    data = request.get_json() or {}
+    username = data.get("username")
+    password = data.get("password")
+
+    success, user_or_err = authenticate_user(username, password)
+    if not success:
+        return jsonify({"success": False, "error": user_or_err}), 401
+    
+    return jsonify({
+        "success": True,
+        "message": "Login successful",
+        "user": user_or_err,
+        "token": f"session_token_{user_or_err['username']}_active"
+    })
+
+@app.route("/api/auth/register", methods=["POST"])
+def register():
+    data = request.get_json() or {}
+    username = data.get("username")
+    password = data.get("password")
+
+    success, msg = register_user(username, password)
+    if not success:
+        return jsonify({"success": False, "error": msg}), 400
+
+    return jsonify({"success": True, "message": msg})
+
 
 # --- ITEM ENDPOINTS ---
 

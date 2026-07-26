@@ -8,11 +8,58 @@ load_dotenv()
 MONGO_URI = os.getenv("MONGO_URI") or os.getenv("MONGODB_URI")
 DB_NAME = os.getenv("DB_NAME", "inventory_db")
 
+from werkzeug.security import generate_password_hash, check_password_hash
+
 db = None
 use_fallback = False
 mock_items = []
 mock_transactions = []
 mock_id_counter = 1
+
+mock_users = {
+    "admin": generate_password_hash("admin123")
+}
+
+def authenticate_user(username, password):
+    username = (username or "").strip().lower()
+    if not username or not password:
+        return False, "Username and password are required"
+    
+    if not use_fallback and db is not None:
+        user = db.users.find_one({"username": username})
+        if user and check_password_hash(user["password_hash"], password):
+            return True, {"username": username, "role": user.get("role", "admin")}
+        return False, "Invalid username or password"
+    else:
+        if username in mock_users and check_password_hash(mock_users[username], password):
+            return True, {"username": username, "role": "admin"}
+        return False, "Invalid username or password"
+
+def register_user(username, password):
+    username = (username or "").strip().lower()
+    if not username or len(username) < 3:
+        return False, "Username must be at least 3 characters long"
+    if not password or len(password) < 4:
+        return False, "Password must be at least 4 characters long"
+
+    pass_hash = generate_password_hash(password)
+    
+    if not use_fallback and db is not None:
+        if db.users.find_one({"username": username}):
+            return False, "Username already exists"
+        db.users.insert_one({
+            "username": username,
+            "password_hash": pass_hash,
+            "role": "admin",
+            "created_at": datetime.utcnow().isoformat()
+        })
+        return True, "User registered successfully"
+    else:
+        if username in mock_users:
+            return False, "Username already exists"
+        mock_users[username] = pass_hash
+        return True, "User registered successfully"
+
 
 def serialize_doc(doc):
     """Convert MongoDB BSON types to JSON serializable Python types."""

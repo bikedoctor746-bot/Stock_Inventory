@@ -30,9 +30,23 @@ const API = {
         }
     },
 
-    // Health
+    // Health & Auth
     async checkHealth() {
         return this.request('/api/health');
+    },
+
+    async login(username, password) {
+        return this.request('/api/auth/login', {
+            method: 'POST',
+            body: JSON.stringify({ username, password })
+        });
+    },
+
+    async register(username, password) {
+        return this.request('/api/auth/register', {
+            method: 'POST',
+            body: JSON.stringify({ username, password })
+        });
     },
 
     // Items

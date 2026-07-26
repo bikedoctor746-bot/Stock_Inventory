@@ -568,3 +568,244 @@ body {
   gap: 1rem;
   font-size: 0.875rem;
 }
+
+/* ==========================================================================
+   LOGIN PAGE & ANIMATED STOCK INFOGRAPHIC
+   ========================================================================== */
+.login-view-container {
+  min-height: calc(100vh - 80px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+.login-hero-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 2.5rem;
+  max-width: 1100px;
+  width: 100%;
+  align-items: center;
+}
+
+@media (max-width: 900px) {
+  .login-hero-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Left Login Card */
+.login-card {
+  background: rgba(30, 41, 59, 0.9);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  padding: 2.5rem;
+  box-shadow: var(--shadow-lg);
+  position: relative;
+  overflow: hidden;
+}
+
+.login-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--accent-blue), var(--accent-emerald), var(--accent-purple));
+}
+
+.login-header {
+  margin-bottom: 2rem;
+  text-align: left;
+}
+
+.login-header h2 {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  margin-bottom: 0.5rem;
+}
+
+.login-header p {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.demo-login-btn {
+  width: 100%;
+  margin-top: 1rem;
+  background: rgba(59, 130, 246, 0.1);
+  border: 1px dashed var(--accent-blue);
+  color: var(--accent-blue);
+  padding: 0.65rem;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.demo-login-btn:hover {
+  background: rgba(59, 130, 246, 0.2);
+}
+
+/* Right Side: Animated Stock Infographic */
+.infographic-wrapper {
+  background: linear-gradient(145deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.9));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-xl);
+  padding: 2.5rem;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 440px;
+}
+
+/* Ambient Floating Background Glow Orbs */
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(50px);
+  opacity: 0.35;
+  pointer-events: none;
+  animation: floatOrb 8s ease-in-out infinite alternate;
+}
+
+.orb-1 {
+  width: 180px;
+  height: 180px;
+  background: var(--accent-blue);
+  top: -40px;
+  right: -30px;
+}
+
+.orb-2 {
+  width: 160px;
+  height: 160px;
+  background: var(--accent-emerald);
+  bottom: -40px;
+  left: -20px;
+  animation-delay: -4s;
+}
+
+@keyframes floatOrb {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(25px, 20px) scale(1.15); }
+}
+
+/* Animated Stock Graph Canvas / SVG */
+.stock-chart-svg {
+  width: 100%;
+  height: 160px;
+  margin-bottom: 1.5rem;
+  overflow: visible;
+}
+
+.chart-line {
+  fill: none;
+  stroke: url(#lineGradient);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 600;
+  stroke-dashoffset: 600;
+  animation: drawGraphLine 2.5s ease-out forwards infinite alternate;
+}
+
+.chart-area {
+  fill: url(#areaGradient);
+  opacity: 0.3;
+}
+
+@keyframes drawGraphLine {
+  0% { stroke-dashoffset: 600; }
+  100% { stroke-dashoffset: 0; }
+}
+
+.pulsing-node {
+  animation: pulseDot 1.8s infinite;
+}
+
+@keyframes pulseDot {
+  0% { r: 5; opacity: 0.8; }
+  50% { r: 9; opacity: 0.4; }
+  100% { r: 5; opacity: 0.8; }
+}
+
+/* Floating Metric Cards in Infographic */
+.infographic-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  z-index: 2;
+}
+
+.info-card {
+  background: rgba(15, 23, 42, 0.75);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  animation: floatCard 4s ease-in-out infinite alternate;
+}
+
+.info-card:nth-child(2) {
+  animation-delay: -2s;
+}
+
+.info-card:nth-child(3) {
+  grid-column: span 2;
+  animation-delay: -1s;
+}
+
+@keyframes floatCard {
+  0% { transform: translateY(0px); }
+  100% { transform: translateY(-8px); }
+}
+
+.info-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.info-icon.green { background: var(--accent-emerald-bg); color: var(--accent-emerald); }
+.info-icon.blue { background: rgba(59, 130, 246, 0.15); color: var(--accent-blue); }
+.info-icon.purple { background: var(--accent-purple-bg); color: var(--accent-purple); }
+
+.info-text-label {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.info-text-value {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.trend-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent-emerald);
+  background: rgba(16, 185, 129, 0.2);
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+  margin-left: 0.5rem;
+}
+

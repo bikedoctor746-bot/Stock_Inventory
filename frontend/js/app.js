@@ -5,6 +5,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
 const App = {
     state: {
+        isAuthenticated: false,
+        currentUser: null,
         items: [],
         transactions: [],
         summary: null,
@@ -19,7 +21,37 @@ const App = {
     init() {
         this.bindEvents();
         this.loadApiUrlConfig();
-        this.refreshData();
+        // Ask for login every time on front page load
+        this.updateAuthView();
+    },
+
+    updateAuthView() {
+        const loginView = document.getElementById('loginView');
+        const mainDashboard = document.getElementById('mainDashboard');
+        const userNav = document.getElementById('userNavProfile');
+
+        if (this.state.isAuthenticated) {
+            if (loginView) loginView.style.display = 'none';
+            if (mainDashboard) mainDashboard.style.display = 'block';
+            if (userNav) userNav.style.display = 'flex';
+            const userLabel = document.getElementById('currentUserLabel');
+            if (userLabel) userLabel.textContent = `👤 ${this.state.currentUser || 'Admin'}`;
+            this.refreshData();
+        } else {
+            if (loginView) loginView.style.display = 'flex';
+            if (mainDashboard) mainDashboard.style.display = 'none';
+            if (userNav) userNav.style.display = 'none';
+            this.checkBackendStatusSilent();
+        }
+    },
+
+    async checkBackendStatusSilent() {
+        try {
+            const health = await API.checkHealth();
+            this.updateApiBadge(true, health.mongodb_connected ? 'Connected (MongoDB Atlas)' : 'Connected (Local)');
+        } catch (e) {
+            this.updateApiBadge(false, 'Backend Offline');
+        }
     },
 
     loadApiUrlConfig() {
@@ -55,6 +87,24 @@ const App = {
             });
         }
 
+        // Login Form
+        const loginForm = document.getElementById('loginForm');
+        if (loginForm) {
+            loginForm.addEventListener('submit', (e) => this.handleLogin(e));
+        }
+
+        // Quick Demo Login Button
+        const demoBtn = document.getElementById('demoLoginBtn');
+        if (demoBtn) {
+            demoBtn.addEventListener('click', () => this.handleDemoLogin());
+        }
+
+        // Logout Button
+        const logoutBtn = document.getElementById('logoutBtn');
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', () => this.handleLogout());
+        }
+
         // Add Item Form
         const itemForm = document.getElementById('itemForm');
         if (itemForm) {
@@ -67,18 +117,55 @@ const App = {
             movementForm.addEventListener('submit', (e) => this.handleStockMovement(e));
         }
 
-        // Save API Base URL
-        const saveApiBtn = document.getElementById('saveApiBtn');
-        if (saveApiBtn) {
-            saveApiBtn.addEventListener('click', () => {
-                const input = document.getElementById('apiUrlInput');
-                if (input) {
-                    CONFIG.setApiUrl(input.value.trim());
-                    this.refreshData();
-                    this.showNotification('API Base URL updated successfully!', 'success');
-                }
-            });
+    async handleLogin(e) {
+        if (e) e.preventDefault();
+        const userInput = document.getElementById('loginUsername');
+        const passInput = document.getElementById('loginPassword');
+        const username = userInput ? userInput.value.trim() : '';
+        const password = passInput ? passInput.value : '';
+
+        if (!username || !password) {
+            this.showNotification('Please enter both username and password', 'error');
+            return;
         }
+
+        try {
+            const res = await API.login(username, password);
+            this.state.isAuthenticated = true;
+            this.state.currentUser = res.user?.username || username;
+            this.showNotification(`Welcome back, ${this.state.currentUser}!`, 'success');
+            this.updateAuthView();
+        } catch (err) {
+            this.showNotification(err.message || 'Login failed', 'error');
+        }
+    },
+
+    async handleDemoLogin() {
+        const userInput = document.getElementById('loginUsername');
+        const passInput = document.getElementById('loginPassword');
+        if (userInput) userInput.value = 'admin';
+        if (passInput) passInput.value = 'admin123';
+
+        try {
+            const res = await API.login('admin', 'admin123');
+            this.state.isAuthenticated = true;
+            this.state.currentUser = 'admin';
+            this.showNotification('Logged in with Demo Admin credentials!', 'success');
+            this.updateAuthView();
+        } catch (err) {
+            // Fallback for offline demo mode
+            this.state.isAuthenticated = true;
+            this.state.currentUser = 'admin (Demo)';
+            this.showNotification('Logged in (Demo Mode)', 'success');
+            this.updateAuthView();
+        }
+    },
+
+    handleLogout() {
+        this.state.isAuthenticated = false;
+        this.state.currentUser = null;
+        this.showNotification('Logged out successfully', 'info');
+        this.updateAuthView();
     },
 
     switchTab(tabName) {
