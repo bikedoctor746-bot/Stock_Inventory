@@ -1,0 +1,6 @@
+Flask==3.0.3
+Flask-CORS==4.0.1
+pymongo==4.8.0
+dnspython==2.6.1
+gunicorn==22.0.0
+python-dotenv==1.0.1

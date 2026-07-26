@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: stock-inventory-backend
+    env: python
+    region: oregon
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: MONGO_URI
+        sync: false
+      - key: DB_NAME
+        value: inventory_db
