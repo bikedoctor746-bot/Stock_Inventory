@@ -116,6 +116,7 @@ const App = {
         if (movementForm) {
             movementForm.addEventListener('submit', (e) => this.handleStockMovement(e));
         }
+    },
 
     async handleLogin(e) {
         if (e) e.preventDefault();
